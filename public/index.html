@@ -2,125 +2,101 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#9bdcf5"><title>SNOW DUEL 3D</title>
 <style>
 :root{--navy:#123d5d;--ice:#dff7ff;--gold:#ffc64f}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9def4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}button,input{font:inherit}button{border:0;border-radius:15px;padding:12px 16px;font-weight:900;color:#553500;background:linear-gradient(#fff4c7,#ffc34c);box-shadow:0 4px 0 #bd832d;cursor:pointer}button:active{transform:translateY(2px);box-shadow:0 2px 0 #bd832d}button.secondary{background:linear-gradient(#fff,#c7f0ff);color:#174d6b;box-shadow:0 4px 0 #80bfd7}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#062c49d9,#0a5270b8)}.card{width:min(520px,100%);padding:22px;border:2px solid #fff;border-radius:26px;text-align:center;background:linear-gradient(#f8fdff,#c9efff);box-shadow:0 20px 70px #001a35a8;color:var(--navy)}h1{margin:0;font-size:clamp(38px,9vw,58px);letter-spacing:1px;color:#14577e;text-shadow:0 3px white}.subtitle{font-weight:900;letter-spacing:3px;color:#347895}.refs{display:flex;justify-content:center;gap:18px;margin:16px 0 12px}.refs figure{margin:0;width:105px}.refs img{width:100%;height:116px;object-fit:contain;background:white;border-radius:14px;padding:5px}.refs figcaption{font-weight:850;margin-top:4px}.modes{display:flex;gap:10px;margin:12px 0}.modes button{flex:1;min-height:56px}.join{display:flex;gap:8px;margin-top:12px}.join input{min-width:0;flex:1;border:2px solid #9bd8ed;border-radius:13px;padding:10px;text-align:center;text-transform:uppercase;letter-spacing:4px;font-weight:900;color:#174d6b}.hint{font-size:12px;line-height:1.45;color:#52778b;margin:14px 0 0}.hidden{display:none!important}#hud{position:absolute;inset:0;display:none;pointer-events:none}.topbar{display:flex;justify-content:space-between;gap:7px;padding:10px}.pill{padding:8px 11px;border-radius:13px;background:#092f4cdd;color:white;font-size:13px;font-weight:900;text-align:center;box-shadow:0 3px 10px #00334a33}.bottom{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;pointer-events:auto}.stick{width:116px;height:116px;border-radius:50%;border:2px solid #ffffffbd;background:#145b8270;position:relative;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:linear-gradient(white,#b8efff);border:2px solid #5ca9c8;box-shadow:0 3px 8px #00334a55}.actions{display:flex;gap:9px;align-items:end}.actions button{width:76px;height:76px;border-radius:50%;padding:4px;font-size:12px;line-height:1.15}.actions .collect{background:linear-gradient(white,#a9eaff);color:#075071;box-shadow:0 4px #4c9fbe}.centerMsg{position:absolute;top:72px;left:50%;transform:translateX(-50%);max-width:90vw;white-space:nowrap;padding:8px 14px;border-radius:20px;background:#082f4bdd;color:white;font-size:12px;font-weight:900;text-align:center;pointer-events:auto}.centerMsg:active{background:#145d83}.share{position:absolute;right:12px;top:62px;pointer-events:auto;padding:8px 12px;font-size:12px}.legend{position:absolute;left:50%;bottom:138px;transform:translateX(-50%);font-size:11px;color:white;text-shadow:0 1px 3px #00334a;white-space:nowrap;pointer-events:none}#result h2{font-size:34px;margin:8px;color:#14577e}#result p{color:#42677d}
+
+/* FINAL LANDSCAPE PRESENTATION — fixed 16:9 playfield */
+html,body{background:#061d31}
+#game{position:absolute;width:100vw;height:100vh;inset:0;object-fit:contain}
+#rotateNotice{display:none;position:fixed;z-index:100;inset:0;background:radial-gradient(circle at 50% 35%,#2c7895,#061d31 75%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
+.rotateCard{max-width:320px;padding:28px;border:1px solid #a8eaff;border-radius:24px;background:#092f4cdd;box-shadow:0 20px 60px #0008}
+.rotateCard b{font-size:22px;letter-spacing:1px}.rotateCard p{line-height:1.5;color:#c7efff}
+@media(orientation:portrait){#rotateNotice{display:flex}#menu,#hud,#result{visibility:hidden}}
+@media(orientation:landscape){.card{width:min(680px,90vw);padding:clamp(12px,2.3vh,22px)}.refs{margin:8px 0}.refs figure{width:clamp(68px,8vw,105px)}.refs img{height:clamp(66px,13vh,116px)}h1{font-size:clamp(30px,6vh,58px)}.hint{margin:7px 0;font-size:clamp(10px,1.6vh,12px)}.modes button{min-height:clamp(42px,8vh,56px)}.topbar{padding:clamp(6px,1.4vh,10px)}.bottom{left:2vw;right:2vw;bottom:2vh}.stick{width:clamp(78px,14vh,116px);height:clamp(78px,14vh,116px)}.knob{left:calc(50% - 24px);top:calc(50% - 24px)}.actions button{width:clamp(58px,10vh,76px);height:clamp(58px,10vh,76px)}.legend{bottom:2vh;left:50%;transform:translate(-50%,-2px)}.centerMsg{top:10vh}.share{top:10vh}}
+
+.heroes{display:flex;justify-content:center;gap:14px;margin:6px 0}.heroes button{background:#fff;box-shadow:none;border:4px solid #cfe8f5;padding:4px 10px;color:#174d6b}.heroes button.on{border-color:#ff9f1c;background:#fff3d6}.heroes img{display:block;height:clamp(48px,14vh,110px);width:auto;margin:auto}
+#menu .card{max-height:96vh;overflow:auto}.who{display:flex;align-items:center;gap:8px}.who img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:#dff7ff;border:2px solid #fff}.who b{font-size:24px}.topbar{align-items:center}
+.actions button.throw{width:clamp(72px,18vh,104px);height:clamp(72px,18vh,104px);font-size:15px}.share{top:auto!important;bottom:calc(100% + 0px);position:absolute;top:66px!important;bottom:auto}.centerMsg{top:74px!important}
 </style></head><body>
 <canvas id="game"></canvas>
-<div class="overlay" id="menu"><div class="card"><div style="font-size:35px">❄️ ⛄ ❄️</div><h1>SNOW DUEL</h1><div class="subtitle">3D ONLINE · 1 НА 1</div><div class="refs"><figure><img src="assets/girl_reference.jpg"><figcaption>Девочка</figcaption></figure><figure><img src="assets/boy_reference.webp"><figcaption>Мальчик</figcaption></figure></div><div class="modes"><button onclick="createRoom('score')">НА СЧЁТ<br><small>до 5 попаданий</small></button><button onclick="createRoom('duel')">ДО ПОБЕДЫ<br><small>2 попадания подряд</small></button></div><div class="join"><input id="roomCode" maxlength="6" placeholder="КОД КОМНАТЫ"><button class="secondary" onclick="joinRoom()">ВОЙТИ</button></div><div id="menuMessage" class="hint">Создай комнату и отправь приглашение другу в Telegram.</div><p class="hint">Управление: джойстик — движение · ❄️ — бросок · «Забрать лёд» — сбор блоков.</p></div></div>
-<div id="hud"><div class="topbar"><div class="pill" id="myScore">ТЫ · 0</div><div class="pill" id="roomName">КОМНАТА</div><div class="pill" id="enemyScore">СОПЕРНИК · 0</div></div><div id="message" class="centerMsg">Ожидание соперника</div><button class="secondary share" id="shareBtn" onclick="shareInvite()">ПРИГЛАСИТЬ ↗</button><div class="legend">Собери 3 ледяных блока — получишь стену на 3 секунды</div><div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="collect" onclick="collectIce()">🧊<br>ЗАБРАТЬ</button><button onclick="throwSnowball()">❄️<br>БРОСОК</button></div></div></div>
+<div id="rotateNotice"><div class="rotateCard"><div style="font-size:48px">📱 ↻</div><b>ПОВЕРНИ ТЕЛЕФОН</b><p>SNOW DUEL 3D лучше играть в горизонтальном формате 16:9</p></div></div><div class="overlay" id="menu"><div class="card"><div style="font-size:35px">❄️ ⛄ ❄️</div><h1>SNOW DUEL</h1><div class="subtitle">3D ONLINE · 1 НА 1</div><div class="heroes"><button data-h="girl"><img src="assets/sprites/girl_front.webp">Девочка</button><button data-h="boy"><img src="assets/sprites/boy_front.webp">Мальчик</button></div><div class="modes"><button onclick="createRoom('score')">НА СЧЁТ<br><small>до 5 попаданий</small></button><button onclick="createRoom('duel')">ДО ПОБЕДЫ<br><small>2 попадания подряд</small></button></div><button class="secondary" style="width:100%;margin:4px 0" onclick="createBotRoom('score')">🤖 ТРЕНИРОВКА С БОТОМ</button><div class="join"><input id="roomCode" maxlength="6" placeholder="КОД КОМНАТЫ"><button class="secondary" onclick="joinRoom()">ВОЙТИ</button></div><div id="menuMessage" class="hint">Создай комнату и отправь приглашение другу в Telegram.</div><p class="hint">Управление: джойстик — движение · ❄️ — бросок · «Забрать лёд» — сбор блоков.</p></div></div>
+<div id="hud"><div class="topbar"><div class="pill who"><img id="myFace"><b id="myScore">0</b><span id="myInfo"></span></div><div class="pill"><b id="clock">00:00</b><br><span id="roomName">КОМНАТА</span></div><div class="pill who"><span id="enemyScore"></span><b id="enemyPts">0</b><img id="enemyFace"></div></div><div id="message" class="centerMsg">Ожидание соперника</div><button class="secondary share" id="shareBtn" onclick="shareInvite()">ПРИГЛАСИТЬ ↗</button><div class="legend">Собери 3 ледяных блока — получишь стену на 3 секунды</div><div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="collect" onclick="collectIce()">🧊<br>ЗАБРАТЬ</button><button class="throw" onclick="throwSnowball()">❄️<br>БРОСОК</button></div></div></div>
 <div class="overlay hidden" id="result"><div class="card"><div style="font-size:40px">🏆</div><h2 id="resultTitle">ПОБЕДА!</h2><p id="resultText">Матч завершён</p><button class="secondary" onclick="location.href=location.pathname">В МЕНЮ</button></div></div>
 <script src="/socket.io/socket.io.js"></script><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const socket=io();const $=id=>document.getElementById(id);let state=null,myId=null,roomCode=null,me=null,enemy=null,move={x:0,y:0};
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb8e6f7);scene.fog=new THREE.Fog(0xb8e6f7,17,35);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,12,17);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xe9faff,0x7198ae,2.1));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
-const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
-const snow=mat(0xf3fcff),ice=mat(0x7bd5f2,.35),darkIce=mat(0x348eae,.4),wood=mat(0x76513c),navy=mat(0x183e70),brown=mat(0x583b2b),skin=mat(0xffc7a7),hair=mat(0xd9954d),hat=mat(0x8795a6),pants=mat(0x345a77),boot=mat(0x493329),white=mat(0xffffff);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(22,17),snow);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const arena=new THREE.Mesh(new THREE.BoxGeometry(14,.25,10),mat(0xe7f8ff));arena.position.y=-.16;arena.receiveShadow=true;scene.add(arena);
-// Snowbanks and winter trees frame the arena.
-for(let i=0;i<18;i++){let side=i<9?-1:1,j=i%9;let x=-7+j*1.75,z=side*5.1;let mound=new THREE.Mesh(new THREE.SphereGeometry(.8,12,8),snow);mound.scale.set(1.2,.45,.7);mound.position.set(x,.1,z);mound.castShadow=true;scene.add(mound);if(j%2===0){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1,7),wood);trunk.position.set(x,.65,z);scene.add(trunk);for(let k=0;k<3;k++){let cone=new THREE.Mesh(new THREE.ConeGeometry(.75-k*.13,1.35,7),mat(k%2?0x397c75:0x2e716e));cone.position.set(x,1.35+k*.65,z);cone.castShadow=true;scene.add(cone)}}}
-const playerMeshes=new Map(),ballMeshes=new Map(),blockMeshes=new Map(),wallMeshes=new Map();
-function character(slot){
- const g=new THREE.Group(), girl=slot===0;
- const M=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const skinM=M(girl?0xffc6a9:0xf2c6a7), hairM=M(girl?0xd9954d:0x49352e), coatM=M(girl?0x583622:0x172f58), furM=M(0xf2e5d3), pantsM=M(girl?0x315d86:0x454b55), bootM=M(girl?0x573523:0x65412b), gloveM=M(girl?0xf8f3e9:0x20242b);
- const eyeWhite=M(0xffffff,.35), irisM=M(girl?0x3e9fc3:0x79513a,.3), pupilM=M(0x18202a,.25), shineM=M(0xffffff,.15), seamM=M(girl?0x9a7055:0x52617a), lipM=M(0x9d4e4c);
- function part(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- function ball(parent,material,x,y,z,sx,sy,sz){return part(parent,new THREE.SphereGeometry(1,20,16),material,x,y,z,sx,sy,sz)}
- function capsule(parent,material,r,len,x,y,z,rx=0){const o=part(parent,new THREE.CapsuleGeometry(r,len,5,10),material,x,y,z);o.rotation.z=rx;return o}
- // Rounded winter coat with front panels, hem, toggles and pockets.
- const torso=part(g,new THREE.CapsuleGeometry(.43,.62,7,14),coatM,0,1.32,0,1,1.05,.72);
- part(g,new THREE.BoxGeometry(.12,.92,.055),furM,0,1.34,.315);
- for(let y of [1.02,1.34,1.66]){part(g,new THREE.CylinderGeometry(.035,.035,.025,12),seamM,0,y,.36).rotation.x=Math.PI/2}
- for(let x of [-.25,.25]){part(g,new THREE.BoxGeometry(.22,.25,.035),coatM,x,1.05,.31);part(g,new THREE.BoxGeometry(.23,.025,.045),seamM,x,1.19,.33)}
- // Legs and winter boots, independently animated.
- const legs=[];
- for(let x of [-.22,.22]){
-  const leg=new THREE.Group();leg.position.set(x,.78,0);g.add(leg);legs.push(leg);
-  capsule(leg,pantsM,.16,.48,0,-.28,0);
-  part(leg,new THREE.CylinderGeometry(.17,.17,.09,16),furM,0,-.52,0);
-  part(leg,new THREE.BoxGeometry(.31,.25,.48),bootM,0,-.68,.09,1,1,1);
-  part(leg,new THREE.BoxGeometry(.32,.07,.49),M(0x302a27),0,-.81,.1);
-  for(let k=0;k<3;k++)part(leg,new THREE.BoxGeometry(.16,.018,.018),seamM,0,-.62+k*.045,.34);
- }
- // Arms with puffy sleeves, cuffs and mittens.
- const arms=[];
- for(let side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.48,1.68,0);g.add(arm);arms.push(arm);
-  capsule(arm,coatM,.17,.48,side*.045,-.31,0,side*.12);
-  part(arm,new THREE.CylinderGeometry(.18,.18,.13,16),furM,side*.08,-.61,.01);
-  ball(arm,gloveM,side*.1,-.78,.06,.17,.2,.16);
-  if(girl)ball(arm,furM,side*.1,-.75,.17,.12,.14,.08);
- }
- // Hood / fluffy collar.
- for(let i=0;i<11;i++){const a=Math.PI*2*i/11;ball(g,furM,Math.cos(a)*.34,1.82,Math.sin(a)*.18+.02,.13,.15,.13)}
- // Oversized stylized head and ears.
- ball(g,skinM,0,2.22,.02,.48,.53,.43);
- for(let x of [-.46,.46])ball(g,skinM,x,2.2,0,.105,.14,.1);
- // Cheeks and nose.
- for(let x of [-.24,.24])ball(g,M(0xf29b91),x,2.08,.394,.12,.075,.025);
- ball(g,M(0xf1a58f),0,2.13,.445,.065,.055,.05);
- // Large cartoon eyes, pupils, catchlights and eyebrows.
- for(let x of [-.19,.19]){
-  ball(g,eyeWhite,x,2.29,.397,.135,.17,.065);
-  ball(g,irisM,x,2.285,.455,.082,.105,.035);
-  ball(g,pupilM,x,2.285,.482,.043,.068,.02);
-  ball(g,shineM,x-.025,2.33,.502,.023,.028,.012);
-  const brow=part(g,new THREE.CapsuleGeometry(.025,.13,3,8),hairM,x,2.51,.39);brow.rotation.z=x<0?-.16:.16;
- }
- // Curved smile.
- const smilePts=[new THREE.Vector3(-.105,2.015,.445),new THREE.Vector3(0,1.985,.47),new THREE.Vector3(.105,2.015,.445)];
- const smile=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(smilePts[0],smilePts[1],smilePts[2]),12,.018,6,false),lipM);g.add(smile);
- if(girl){
-  // Blonde bob: back mass, crown, layered side curls and front fringe.
-  ball(g,hairM,0,2.52,-.12,.52,.47,.38);
-  ball(g,hairM,0,2.69,-.04,.43,.25,.38);
-  for(let side of [-1,1])for(let i=0;i<5;i++){
-   const y=2.48-i*.105, x=side*(.43+(.02*Math.sin(i)));
-   ball(g,hairM,x,y,-.005,.16,.19,.2);
-   ball(g,hairM,side*(.4+(.04*Math.sin(i))),y-.1,.12,.13,.15,.13);
-  }
-  // Swept locks over forehead.
-  for(let i=0;i<5;i++)ball(g,hairM,-.25+i*.12,2.68+Math.sin(i*.65)*.035,.28,.14,.12,.17);
-  // Lavender flower on the character's right temple.
-  const fx=.34,fy=2.62,fz=.38;
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball(g,M(0xc7a8e8),fx+Math.cos(a)*.105,fy+Math.sin(a)*.105,fz,.075,.095,.045)}
-  ball(g,M(0xf3d77a),fx,fy,fz+.045,.055,.055,.035);
- }else{
-  // Grey knitted beanie with rolled brim, fine ribbing and pom-pom.
-  ball(g,M(0x8996a7),0,2.64,-.005,.49,.34,.44);
-  part(g,new THREE.CylinderGeometry(.46,.46,.15,24),M(0x6e7c8e),0,2.48,0);
-  part(g,new THREE.TorusGeometry(.455,.035,8,32),M(0xd9dce0),0,2.54,0).rotation.x=Math.PI/2;
-  for(let i=0;i<18;i++){const a=i*Math.PI*2/18;const rib=part(g,new THREE.CylinderGeometry(.009,.009,.34,5),M(0xaeb7c2),Math.cos(a)*.46,2.65,Math.sin(a)*.42);rib.rotation.z=.08}
-  ball(g,M(0xb4bbc4),0,2.99,0,.115,.12,.115);
-  // Fur hood tufts around parka collar.
-  for(let side of [-1,1])for(let i=0;i<5;i++)ball(g,M(i%2?0x9d927f:0xc0b39f),side*(.43+i*.012),1.82+i*.045,.08,.105,.12,.13);
- }
- g.userData={arms,legs,baseY:0};
- return g;
-}
-function world(p){return new THREE.Vector3((p.x-.5)*12,0,(p.y-.5)*8.4)}
-function syncMap(map,items,make,update){const ids=new Set(items.map(x=>x.id));for(const [id,obj] of map)if(!ids.has(id)){scene.remove(obj);map.delete(id)}for(const item of items){let obj=map.get(item.id);if(!obj){obj=make(item);map.set(item.id,obj);scene.add(obj)}update(obj,item)}}
-function syncScene(){if(!state)return;for(const p of state.players){let obj=playerMeshes.get(p.id);if(!obj){obj=character(p.slot);playerMeshes.set(p.id,obj);scene.add(obj)}let pos=world(p);obj.position.set(pos.x,0,pos.z);obj.rotation.y=p.slot===0?0:Math.PI;obj.userData.wallUntil=p.wallUntil}
-for(const [id,obj] of playerMeshes)if(!state.players.some(p=>p.id===id)){scene.remove(obj);playerMeshes.delete(id)}
-syncMap(ballMeshes,state.balls,(b)=>{let m=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),white);m.castShadow=true;return m},(o,b)=>{let p=world(b);o.position.set(p.x,.7,p.z)});
-syncMap(blockMeshes,state.blocks,()=>{let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.32,0),ice);m.castShadow=true;return m},(o,b)=>{let p=world(b);o.position.set(p.x,.35,p.z);o.rotation.y+=.01});
-syncMap(wallMeshes,state.walls,()=>{let m=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.65,.35),ice);m.castShadow=true;m.receiveShadow=true;return m},(o,w)=>{let p=world(w);o.position.set(p.x,.82,p.z);o.rotation.y=0});}
-function showHud(){ $('menu').classList.add('hidden');$('hud').style.display='block'}
-window.createRoom=mode=>socket.emit('create-room',{mode});window.joinRoom=()=>{let code=$('roomCode').value.trim().toUpperCase();if(code)socket.emit('join-room',{code})};
-socket.on('connect',()=>{myId=socket.id;let code=new URLSearchParams(location.search).get('room');if(code){$('roomCode').value=code;joinRoom()}});
-socket.on('room-created',d=>{roomCode=d.code;showHud();$('message').textContent='Комната создана — пригласи друга';updateUrl()});socket.on('match-start',d=>{roomCode=d.code;showHud();$('message').textContent='Соперник подключился! Вперёд!';updateUrl()});
-socket.on('state',s=>{state=s;me=s.players.find(p=>p.id===myId);enemy=s.players.find(p=>p.id!==myId);if(me)showHud();syncScene();updateHud()});socket.on('error-message',m=>$('menuMessage').textContent=m);socket.on('notice',m=>toast(m));socket.on('opponent-left',()=>toast('Соперник отключился — ждём подключения'));
-socket.on('hit',d=>{toast(d.shooterId===myId?'ПОПАДАНИЕ!':'В ТЕБЯ ПОПАЛИ!');sound(d.shooterId===myId?620:180)});socket.on('throw-made',d=>{if(d.playerId===myId)sound(390)});socket.on('ice-collected',d=>sound(760));socket.on('exit-warning',d=>toast(d.playerId===myId?'Выход из укрытия!':'Соперник выходит из укрытия'));
-socket.on('match-finished',d=>{$('resultTitle').textContent=d.winnerId===myId?'ПОБЕДА!':'ПОРАЖЕНИЕ';$('resultText').textContent=d.winnerId===myId?'Отличная игра!':'Попробуй ещё раз!';$('result').classList.remove('hidden');sound(d.winnerId===myId?880:120)});
-function updateUrl(){let url=location.origin+location.pathname+'?room='+roomCode;history.replaceState({},'',url);$('roomName').textContent='КОД '+roomCode}
-window.shareInvite=()=>{if(!roomCode)return;let url=location.origin+location.pathname+'?room='+roomCode;let tg='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Сыграем в SNOW DUEL 3D? Код комнаты: '+roomCode);window.open(tg,'_blank')};
-function updateHud(){if(!state||!me)return;$('myScore').textContent=`ТЫ · ${me.score} · 🧊 ${me.ice}/3 · 🔥 ${me.streak}`;$('enemyScore').textContent=`СОПЕРНИК · ${enemy?enemy.score:0} · 🔥 ${enemy?enemy.streak:0}`;$('roomName').textContent='КОД '+state.code}
-function toast(t){$('message').textContent=t;$('message').style.opacity='1';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('message').style.opacity='.78',1500)}
+const socket=io(),$=id=>document.getElementById(id);let state=null,myId=null,roomCode=null,move={x:0,y:0},flip=1,started=0,endAt=0,winner=null,hero='girl';
+try{hero=localStorage.getItem('hero')||'girl'}catch(e){}
+const pick=h=>{hero=h;try{localStorage.setItem('hero',h)}catch(e){}document.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===h))};
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>pick(b.dataset.h));pick(hero);
+const renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,3));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fb4ee);scene.fog=new THREE.Fog(0x8fb4ee,18,40);
+const camera=new THREE.PerspectiveCamera(36,16/9,.1,100);camera.position.set(0,5.4,11.3);camera.lookAt(0,.6,0);
+const resize=()=>{renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xeef6ff,0x7a8fc4,2.2));const sun=new THREE.DirectionalLight(0xfff0dc,1.4);sun.position.set(-5,10,6);scene.add(sun);
+const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
+const add=(geo,mat,x,y,z,par=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m};
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p),ball=(r,m,x,y,z,p)=>add(new THREE.SphereGeometry(r,20,14),m,x,y,z,p);
+const snow=M(0xeaf4ff),wood=M(0x6e4a37),pine=M(0x2f5f78),ice=M(0x8fdcff,{transparent:true,opacity:.82,roughness:.15,emissive:0x1f6a99}),glow=new THREE.MeshBasicMaterial({color:0xffc45a});
+add(new THREE.PlaneGeometry(70,60),snow,0,0,0).rotation.x=-Math.PI/2;
+for(let x=-7.5;x<=7.5;x+=1.5){box(.2,.9,.2,wood,x,.45,-5.2);ball(.17,snow,x,.95,-5.2)}for(const y of[.35,.7])box(15,.1,.1,wood,0,y,-5.2);
+for(const s of[-1,1])for(let z=-4;z<=4;z+=1.6){box(.2,.9,.2,wood,s*7.5,.45,z);ball(.17,snow,s*7.5,.95,z)}
+for(let i=0;i<22;i++){const x=-16+i*1.55,z=-7-(i*7%5);if(Math.abs(x)<2.5)continue;for(let k=0;k<3;k++){add(new THREE.ConeGeometry(1.2-k*.3,1.4,9),pine,x,.9+k*.8,z);ball(.14,snow,x,1.65+k*.8,z)}}
+box(3,1.7,2,wood,0,.85,-8.5);add(new THREE.ConeGeometry(2.6,1.3,4),snow,0,2.35,-8.5).rotation.y=Math.PI/4;for(const x of[-.8,.8])box(.5,.5,.05,glow,x,.95,-7.48);
+const world=p=>new THREE.Vector3((p.x-.5)*12*flip,0,(p.y-.5)*8.4*flip);
+const rings=[0,1,2].map(()=>{const r=add(new THREE.TorusGeometry(.5,.05,8,36),glow,0,.03,0);r.rotation.x=Math.PI/2;return r});
+// герои: кадры с листа персонажей
+const POSES='front side back run throw cheer gather hide hit'.split(' '),TEX={};const loader=new THREE.TextureLoader();
+for(const w of['girl','boy'])for(const k of POSES){const t=loader.load(`assets/sprites/${w}_${k}.webp`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;TEX[w+k]=t}
+const shadowMat=new THREE.MeshBasicMaterial({color:0x35508a,transparent:true,opacity:.25,depthWrite:false});
+const actors=new Map(),balls=new Map(),blocks=new Map(),walls=new Map();
+function actor(){const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.05}));sp.center.set(.5,0);g.add(sp);add(new THREE.CircleGeometry(.55,24),shadowMat,0,.02,0,g).rotation.x=-Math.PI/2;scene.add(g);return{g,sp,to:new THREE.Vector3(),act:{},face:1,new:true}}
+const set=(id,pose,sec)=>{const a=actors.get(id);if(a)a.act={pose,until:performance.now()+sec*1000}};
+function drawActor(a,p,t,dt){const dx=a.to.x-a.g.position.x,dz=a.to.z-a.g.position.z;
+ if(a.new||Math.hypot(dx,dz)>2){a.g.position.copy(a.to);a.new=false}else a.g.position.addScaledVector(new THREE.Vector3(dx,0,dz),Math.min(1,dt*14));
+ const moving=Math.hypot(dx,dz)>.035,mine=p.id===myId,w=p.character;let pose=mine?'back':'front',mir=1,hop=0,sq=0;
+ if(winner)pose=winner===p.id?'cheer':'hit',hop=winner===p.id?Math.abs(Math.sin(t*6))*.3:0;
+ else if(p.wallUntil>Date.now()+a.skew)pose='hide';
+ else if(a.act.until>performance.now())pose=a.act.pose;
+ else if(moving){const step=Math.sin(t*11);hop=Math.abs(step)*.13;sq=step*step*.03;
+  if(Math.abs(dx)>Math.abs(dz)*.6){a.face=Math.sign(dx);pose=step>0?'run':'side';const native=pose==='run'?1:(w==='girl'?-1:1);mir=a.face*native}else pose=dz<0?'back':'front'}
+ else sq=Math.sin(t*2.6+(mine?0:2))*.012;
+ const tex=TEX[w+pose],im=tex.image;if(!im)return;a.sp.material.map=tex;a.sp.material.needsUpdate=true;
+ if(tex.userData.mir!==mir){tex.userData.mir=mir;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=mir;tex.offset.x=mir<0?1:0}
+ const k=['front','side','back'].includes(pose)?3.3/320:3.3/200;a.sp.scale.set(im.width*k*(1-sq),im.height*k*(1+sq),1);a.sp.position.y=hop}
+function sync(map,items,make){const ids=new Set(items.map(i=>i.id));for(const[id,o]of map)if(!ids.has(id)){scene.remove(o);map.delete(id)}for(const i of items){let o=map.get(i.id);if(!o){o=make();map.set(i.id,o);scene.add(o);o.position.copy(world(i))}o.userData.to=world(i)}}
+const cube=(p,x,y,w=.62,h=.62)=>box(w,h,w,ice,x,y,0,p);
+function apply(s){state=s;const me=s.players.find(p=>p.id===myId),en=s.players.find(p=>p.id!==myId);if(!me)return;showHud();flip=me.slot===0?1:-1;
+ for(const p of s.players){let a=actors.get(p.id);if(!a){a=actor();actors.set(p.id,a)}a.to.copy(world(p));a.p=p;a.skew=s.serverTime-Date.now()}
+ for(const[id,a]of actors)if(!s.players.some(p=>p.id===id)){scene.remove(a.g);actors.delete(id)}
+ sync(balls,s.balls,()=>ball(.19,snow,0,0,0));sync(blocks,s.blocks,()=>{const g=new THREE.Group();cube(g,0,.3,.55,.55);return g});
+ sync(walls,s.walls,()=>{const g=new THREE.Group();[-.66,0,.66].forEach((x,i)=>{const h=1.35-(i%2)*.12,c=cube(g,x,h/2,.62,h);c.position.z=.55});return g});
+ s.exits.forEach((e,i)=>rings[i].position.set(world(e).x,.03,world(e).z));
+ $('myScore').textContent=me.score;$('enemyPts').textContent=en?en.score:0;$('myInfo').textContent=`ТЫ · 🧊${me.ice}/3 · 🔥${me.streak}`;$('enemyScore').textContent=en?`${en.isBot?'БОТ':'СОПЕРНИК'} · 🔥${en.streak}`:'ЖДЁМ…';
+ $('myFace').src=`assets/sprites/${me.character}_face.webp`;if(en)$('enemyFace').src=`assets/sprites/${en.character}_face.webp`;$('roomName').textContent='КОД '+s.code;$('shareBtn').style.display=s.status==='waiting'?'':'none';
+ if(s.status==='playing'&&!started)started=Date.now()}
+const showHud=()=>{$('menu').classList.add('hidden');$('hud').style.display='block'};
+window.createRoom=mode=>socket.emit('create-room',{mode,hero});window.createBotRoom=mode=>socket.emit('create-bot-room',{mode,hero});
+window.joinRoom=()=>{const code=$('roomCode').value.trim().toUpperCase();if(code)socket.emit('join-room',{code})};
+const url=()=>location.origin+location.pathname+'?room='+roomCode,enter=(d,t)=>{roomCode=d.code;showHud();toast(t);history.replaceState({},'',url())};
+socket.on('connect',()=>{myId=socket.id;const code=new URLSearchParams(location.search).get('room');if(code){$('roomCode').value=code;joinRoom()}});
+socket.on('room-created',d=>enter(d,'Комната создана — пригласи друга'));socket.on('match-start',d=>enter(d,'Вперёд!'));socket.on('state',apply);
+socket.on('error-message',m=>$('menuMessage').textContent=m);socket.on('notice',m=>toast(m));socket.on('opponent-left',()=>{started=0;toast('Соперник отключился')});
+socket.on('hit',d=>{set(d.targetId,'hit',.8);toast(d.shooterId===myId?'ПОПАДАНИЕ!':'В ТЕБЯ ПОПАЛИ!');sound(d.shooterId===myId?620:180)});
+socket.on('throw-made',d=>{set(d.playerId,'throw',.45);if(d.playerId===myId)sound(390)});socket.on('ice-collected',d=>{set(d.playerId,'gather',.5);sound(760)});
+socket.on('exit-warning',d=>toast(d.playerId===myId?'Выход из укрытия!':'Соперник выходит из укрытия'));
+socket.on('match-finished',d=>{winner=d.winnerId;endAt=Date.now();setTimeout(()=>{$('resultTitle').textContent=winner===myId?'ПОБЕДА!':'ПОРАЖЕНИЕ';$('resultText').textContent=winner===myId?'Отличная игра!':'Попробуй ещё раз!';$('result').classList.remove('hidden')},1800);sound(winner===myId?880:120)});
+window.shareInvite=()=>{if(roomCode)window.open('https://t.me/share/url?url='+encodeURIComponent(url())+'&text='+encodeURIComponent('Сыграем в SNOW DUEL 3D? Код комнаты: '+roomCode),'_blank')};
+function toast(t){$('message').textContent=t;$('message').style.opacity=1;clearTimeout(window.tt);window.tt=setTimeout(()=>$('message').style.opacity=.6,1500)}
 window.throwSnowball=()=>socket.emit('throw');window.collectIce=()=>socket.emit('collect-ice');
-let pointer=null,origin=null;const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);origin={x:e.clientX,y:e.clientY};moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e)});function moveStick(e){let dx=e.clientX-origin.x,dy=e.clientY-origin.y,l=Math.hypot(dx,dy),r=35;if(l>r){dx=dx/l*r;dy=dy/l*r}move={x:dx/r,y:dy/r};knob.style.transform=`translate(${dx}px,${dy}px)`}function resetStick(){pointer=null;origin=null;move={x:0,y:0};knob.style.transform=''}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);setInterval(()=>{if($('hud').style.display==='block')socket.emit('input',move)},50);
-let audioCtx;function sound(freq){try{audioCtx=audioCtx||new AudioContext();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.16);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.17)}catch(e){}}
-function animate(){requestAnimationFrame(animate);let t=performance.now()*.001;for(let [id,o] of playerMeshes){const walking=id===myId&&Math.hypot(move.x,move.y)>.12;const phase=t*9+(id===myId?0:1);o.position.y=.018*Math.sin(t*4+(id===myId?0:1));for(let i=0;i<o.userData.legs.length;i++){const a=o.userData.legs[i];a.rotation.x=walking?Math.sin(phase+i*Math.PI)*.48:Math.sin(t*2+i*Math.PI)*.025}for(let i=0;i<o.userData.arms.length;i++){const a=o.userData.arms[i];a.rotation.x=walking?Math.sin(phase+i*Math.PI+Math.PI)*.3:Math.sin(t*2+i*Math.PI)*.025}}renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+// кнопки реагируют на касание сразу, даже когда другой палец держит джойстик
+document.querySelectorAll('.actions button').forEach(b=>{const f=b.onclick;b.onclick=null;b.addEventListener('pointerdown',f)});
+let pointer=null,origin=null;const stick=$('stick'),knob=$('knob');
+function drag(e){let dx=e.clientX-origin.x,dy=e.clientY-origin.y;const l=Math.hypot(dx,dy),r=35;if(l>r){dx*=r/l;dy*=r/l}move={x:dx/r,y:dy/r};knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.onpointerdown=e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);const b=stick.getBoundingClientRect();origin={x:b.x+b.width/2,y:b.y+b.height/2};drag(e)};stick.onpointermove=e=>{if(e.pointerId===pointer)drag(e)};
+stick.onpointerup=stick.onpointercancel=()=>{pointer=null;move={x:0,y:0};knob.style.transform=''};
+setInterval(()=>{if(state&&$('hud').style.display==='block')socket.emit('input',{x:move.x*flip,y:move.y*flip})},50);
+let ac;function sound(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.055,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.16);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.17)}catch(e){}}
+let last=0;renderer.setAnimationLoop(n=>{const t=n/1000,dt=Math.min(.05,t-last);last=t;
+ for(const a of actors.values())if(a.p)drawActor(a,a.p,t,dt);
+ for(const o of balls.values()){const q=o.userData.to;o.position.x+=(q.x-o.position.x)*Math.min(1,dt*18);o.position.z+=(q.z-o.position.z)*Math.min(1,dt*18);o.position.y=1.25}
+ if(started){const s=Math.floor(((endAt||Date.now())-started)/1000);$('clock').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+ renderer.render(scene,camera)});
 </script></body></html>
