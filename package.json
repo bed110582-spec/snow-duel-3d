@@ -1,0 +1,14 @@
+{
+  "name": "snow-duel-3d-online-starter",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Two-player online snowball duel starter for SNOW DUEL 3D",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
