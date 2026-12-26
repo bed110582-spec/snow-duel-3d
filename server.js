@@ -10,23 +10,6 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 const PUBLIC = path.join(__dirname, 'public');
 
-// Add the training button to the existing menu without changing its source file.
-app.get(['/', '/index.html'], (req, res, next) => {
-  fs.readFile(path.join(PUBLIC, 'index.html'), 'utf8', (err, html) => {
-    if (err) return next(err);
-    html = html.replace(
-      '</div><div class="join">',
-      '</div><button class="secondary" style="width:100%;margin:4px 0 10px" onclick="createBotRoom(\'score\')">🤖 ТРЕНИРОВКА С БОТОМ</button><div class="join">'
-    );
-    html = html.replace(
-      "window.createRoom=mode=>socket.emit('create-room',{mode});",
-      "window.createRoom=mode=>socket.emit('create-room',{mode});window.createBotRoom=mode=>socket.emit('create-bot-room',{mode});"
-    );
-    html = html.replace("$('enemyScore').textContent=`СОПЕРНИК · ${enemy?enemy.score:0} · 🔥 ${enemy?enemy.streak:0}`;", "$('enemyScore').textContent=`${enemy&&enemy.isBot?'БОТ':'СОПЕРНИК'} · ${enemy?enemy.score:0} · 🔥 ${enemy?enemy.streak:0}`;");
-    html = html.replace("$('shareBtn').", "$('shareBtn').");
-    res.type('html').send(html);
-  });
-});
 app.use(express.static(PUBLIC));
 
 const PORT = process.env.PORT || 3000;
@@ -47,12 +30,13 @@ function snapshot(room) {
     balls:room.balls, blocks:room.blocks, walls:room.walls, exits:room.exits, serverTime:Date.now() };
 }
 function emitState(room) { io.to(room.code).emit('state',snapshot(room)); }
-function makeRoom(socket, mode, withBot=false) {
+const other=c=>c==='boy'?'girl':'boy';
+function makeRoom(socket, mode, withBot=false, hero='girl') {
   let code; do { code=roomCode(); } while(rooms.has(code));
   const room={code,mode:mode==='duel'?'duel':'score',status:withBot?'playing':'waiting',winner:null,
     players:new Map(),balls:[],blocks:[],walls:[],exits:[{x:.2,y:.34},{x:.5,y:.24},{x:.8,y:.34}],createdAt:Date.now()};
-  room.players.set(socket.id,newPlayer(socket.id,0));
-  if(withBot) room.players.set('BOT-'+code,newPlayer('BOT-'+code,1,true));
+  const first=newPlayer(socket.id,0);first.character=hero==='boy'?'boy':'girl';room.players.set(socket.id,first);
+  if(withBot) {const b=newPlayer('BOT-'+code,1,true);b.character=other(first.character);room.players.set(b.id,b);}
   rooms.set(code,room); socket.join(code); socket.data.roomCode=code;
   socket.emit(withBot?'match-start':'room-created',{code,mode:room.mode,bot:withBot});
   emitState(room); return room;
@@ -62,7 +46,7 @@ function joinRoom(socket, raw) {
   if(!room)return socket.emit('error-message','Комната не найдена. Проверь код приглашения.');
   if(room.players.size>=2)return socket.emit('error-message','В комнате уже два игрока.');
   if(room.status!=='waiting')return socket.emit('error-message','Эта партия уже началась.');
-  room.players.set(socket.id,newPlayer(socket.id,1)); room.status='playing'; socket.join(room.code); socket.data.roomCode=room.code;
+  const guest=newPlayer(socket.id,1),host=[...room.players.values()][0];guest.slot=1-host.slot;guest.x=guest.slot?.78:.22;guest.y=guest.slot?.32:.68;guest.character=other(host.character);room.players.set(socket.id,guest); room.status='playing'; socket.join(room.code); socket.data.roomCode=room.code;
   io.to(room.code).emit('match-start',{code:room.code,mode:room.mode}); emitState(room);
 }
 function leaveRoom(socket) {
@@ -110,11 +94,11 @@ function tickRoom(room,now) {
     if(target&&target.wallUntil<=now&&target.invulnerableUntil<=now&&Math.hypot(b.x-target.x,b.y-target.y)<.043){const shooter=room.players.get(b.ownerId);room.balls.splice(i,1);if(shooter){recordThrow(room,shooter,true);io.to(room.code).emit('hit',{shooterId:shooter.id,targetId:target.id});}if(room.winner)return;continue;}
     if(b.life<=0||b.x<0||b.x>1||b.y<0||b.y>1){room.balls.splice(i,1);const shooter=room.players.get(b.ownerId);if(shooter)recordThrow(room,shooter,false);if(room.winner)return;}
   }
-  if(now%150<TICK_MS)emitState(room);
+  emitState(room);
 }
 io.on('connection',socket=>{
-  socket.on('create-room',({mode}={})=>{leaveRoom(socket);makeRoom(socket,mode,false);});
-  socket.on('create-bot-room',({mode}={})=>{leaveRoom(socket);makeRoom(socket,mode,true);});
+  socket.on('create-room',({mode,hero}={})=>{leaveRoom(socket);makeRoom(socket,mode,false,hero);});
+  socket.on('create-bot-room',({mode,hero}={})=>{leaveRoom(socket);makeRoom(socket,mode,true,hero);});
   socket.on('join-room',({code}={})=>{leaveRoom(socket);joinRoom(socket,code);});
   socket.on('input',input=>{const [r,p]=playerFor(socket);if(!r||!p||r.status!=='playing'||p.wallUntil>Date.now())return;p.input={x:Math.max(-1,Math.min(1,Number(input?.x)||0)),y:Math.max(-1,Math.min(1,Number(input?.y)||0))};});
   socket.on('throw',()=>{const [r,p]=playerFor(socket);if(!r||!p||r.status!=='playing'||r.winner)return;throwAt(r,p,[...r.players.values()].find(q=>q.id!==p.id),Date.now());emitState(r);});
