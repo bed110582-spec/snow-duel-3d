@@ -45,22 +45,53 @@ const rings=[0,1,2].map(()=>{const r=add(new THREE.TorusGeometry(.5,.05,8,36),gl
 // герои: кадры с листа персонажей
 const POSES='front side back run throw cheer gather hide hit'.split(' '),TEX={};const loader=new THREE.TextureLoader();
 for(const w of['girl','boy'])for(const k of POSES){const t=loader.load(`assets/sprites/${w}_${k}.webp`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;TEX[w+k]=t}
+// скелет: части вырезаются из вида спереди и сзади
+const DEF={
+girlfront:{c:88.5,hem:196,knee:236,neck:96,arm:[46,108,52,122,46,145,42,160,38,172,24,188,0,192,0,158,16,140,34,115],head:[0,0,177,0,177,104,128,106,115,96,88,100,62,96,50,108,0,106]},
+girlback:{c:94,hem:210,knee:247,neck:120,arm:[56,112,64,125,58,150,52,170,46,182,30,204,0,204,0,165,24,142,42,118],head:[0,0,188,0,188,118,134,112,118,131,94,129,70,131,54,112,0,118]},
+boyfront:{c:91,hem:232,knee:282,neck:108,arm:[48,120,54,140,46,170,42,190,38,205,28,230,0,230,0,188,14,165,34,130],head:[0,0,182,0,182,95,132,100,112,113,91,118,70,113,50,100,0,95]},
+boyback:{c:88,hem:232,knee:282,neck:108,arm:[46,118,52,140,44,170,40,190,36,205,26,230,0,230,0,188,12,165,32,130],head:[0,0,177,0,177,105,130,112,112,128,88,132,64,128,46,112,0,105]}};
+const PARTS={};
+function cut(img,poly){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const q=c.getContext('2d');q.beginPath();for(let i=0;i<poly.length;i+=2)q.lineTo(poly[i],poly[i+1]);q.clip();q.drawImage(img,0,0);return c}
+function parts(key,img){if(PARTS[key])return PARTS[key];const d=DEF[key],W=img.width,H=img.height,mir=p=>p.map((v,i)=>i%2?v:2*d.c-v);
+ const a=d.arm,top=[a[18],a[19],a[0],a[1]],inner=[a[2],a[3],a[4],a[5],a[6],a[7]];
+ const nk=d.neck-14,body=[...top,a[0]+8,nk,2*d.c-a[0]-8,nk,...[...mir(top)].reduce((r,v,i,s)=>i%2?r:[s[i],s[i+1],...r],[]),...mir(inner),2*d.c-a[6],d.hem+3,a[6],d.hem+3,a[6],a[7],a[4],a[5],a[2],a[3]];
+ const R=(x0,y0,x1,y1)=>[x0,y0,x1,y0,x1,y1,x0,y1];
+ return PARTS[key]={d,H,W,body:cut(img,body),head:cut(img,d.head),armL:cut(img,a),armR:cut(img,mir(a)),
+  thL:cut(img,R(d.c-58,d.hem-6,d.c,d.knee+4)),thR:cut(img,R(d.c,d.hem-6,d.c+58,d.knee+4)),shL:cut(img,R(d.c-62,d.knee,d.c,H)),shR:cut(img,R(d.c,d.knee,d.c+62,H))}}
+function drawRig(g,P,o){const d=P.d,{t,p,m,side}=o,cv=g.canvas;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingQuality='high';
+ const br=Math.sin(t*2.6),bob=m*(-Math.abs(Math.cos(p))*7+3)+br*1.2*(1-m);
+ g.setTransform(2,0,0,2,cv.width/2,cv.height-6);g.translate(0,-o.hop||0);g.rotate(side*.07*m);g.translate(-d.c,-P.H);
+ const part=(im,px,py,ang=0,sy=1,dy=0)=>{g.save();g.translate(px,py+dy);g.rotate(ang);g.scale(1,sy);g.translate(-px,-py);g.drawImage(im,0,0);g.restore()};
+ [['L',-1,0],['R',1,Math.PI]].forEach(([n,s,ph])=>{const c=Math.sin(p+ph)*m,l=Math.max(0,c),hx=d.c+s*20,sy=1-l*.3*(1-Math.abs(side)*.5),up=(d.knee-d.hem)*(sy-1);
+  g.save();g.translate(hx,d.hem);g.rotate(-c*side*.3);g.translate(-hx,-d.hem);part(P['sh'+n],hx,d.knee,l*side*.35,1-l*.04,up-l*4);part(P['th'+n],hx,d.hem,0,sy);g.restore()});
+ g.translate(0,bob);part(P.body,d.c,d.hem,0,1+br*.005);
+ let L=-.16+Math.sin(p)*m*.34+br*.025,Rr=.16+Math.sin(p)*m*.34-br*.025,ball=null;
+ if(o.throwK>=0){const k=o.throwK;Rr=k<.45?.16-2.5*(k/.45):k<.65?-2.34+1.9*((k-.45)/.2):-.44+.6*((k-.65)/.35);if(k<.55)ball=1}
+ if(o.cheer){L=1.9+Math.sin(t*11)*.25;Rr=-L}
+ const sx=d.arm[0]+4,sy=d.arm[3];part(P.armL,sx,sy,L);part(P.armR,2*d.c-sx,sy,Rr);
+ if(ball){const hx=2*d.c-d.arm[12]-18,hy=d.arm[13]-14,x=2*d.c-sx,c=Math.cos(Rr),s=Math.sin(Rr),bx=x+(hx-x)*c-(hy-sy)*s,by=sy+(hx-x)*s+(hy-sy)*c,q=g.createRadialGradient(bx-4,by-4,1,bx,by,13);q.addColorStop(0,'#fff');q.addColorStop(1,'#b9d4f5');g.fillStyle=q;g.beginPath();g.arc(bx,by,12,0,7);g.fill()}
+ part(P.head,d.c,d.neck,Math.sin(m?p:t*1.3)*.03+side*.04*m,1,m*Math.sin(p*2)*1.5)}
 const shadowMat=new THREE.MeshBasicMaterial({color:0x35508a,transparent:true,opacity:.25,depthWrite:false});
 const actors=new Map(),balls=new Map(),blocks=new Map(),walls=new Map();
-function actor(){const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.05}));sp.center.set(.5,0);g.add(sp);add(new THREE.CircleGeometry(.55,24),shadowMat,0,.02,0,g).rotation.x=-Math.PI/2;scene.add(g);return{g,sp,to:new THREE.Vector3(),act:{},face:1,new:true}}
-const set=(id,pose,sec)=>{const a=actors.get(id);if(a)a.act={pose,until:performance.now()+sec*1000}};
+function actor(){const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.05}));sp.center.set(.5,0);g.add(sp);add(new THREE.CircleGeometry(.55,24),shadowMat,0,.02,0,g).rotation.x=-Math.PI/2;scene.add(g);
+ const cv=document.createElement('canvas');cv.width=480;cv.height=820;const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
+ return{g,sp,cv,ctx:cv.getContext('2d'),tex,to:new THREE.Vector3(),act:{},ph:0,m:0,side:0,pose:'',pop:0,new:true}}
+const set=(id,pose,sec)=>{const a=actors.get(id);if(a)a.act={pose,sec,until:performance.now()+sec*1000}};
 function drawActor(a,p,t,dt){const dx=a.to.x-a.g.position.x,dz=a.to.z-a.g.position.z;
  if(a.new||Math.hypot(dx,dz)>2){a.g.position.copy(a.to);a.new=false}else a.g.position.addScaledVector(new THREE.Vector3(dx,0,dz),Math.min(1,dt*14));
- const moving=Math.hypot(dx,dz)>.035,mine=p.id===myId,w=p.character;let pose=mine?'back':'front',mir=1,hop=0,sq=0;
- if(winner)pose=winner===p.id?'cheer':'hit',hop=winner===p.id?Math.abs(Math.sin(t*6))*.3:0;
- else if(p.wallUntil>Date.now()+a.skew)pose='hide';
- else if(a.act.until>performance.now())pose=a.act.pose;
- else if(moving){const step=Math.sin(t*11);hop=Math.abs(step)*.13;sq=step*step*.03;
-  if(Math.abs(dx)>Math.abs(dz)*.6){a.face=Math.sign(dx);pose=step>0?'run':'side';const native=pose==='run'?1:(w==='girl'?-1:1);mir=a.face*native}else pose=dz<0?'back':'front'}
- else sq=Math.sin(t*2.6+(mine?0:2))*.012;
- const tex=TEX[w+pose],im=tex.image;if(!im)return;a.sp.material.map=tex;a.sp.material.needsUpdate=true;
- if(tex.userData.mir!==mir){tex.userData.mir=mir;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=mir;tex.offset.x=mir<0?1:0}
- const k=['front','side','back'].includes(pose)?3.3/320:3.3/200;a.sp.scale.set(im.width*k*(1-sq),im.height*k*(1+sq),1);a.sp.position.y=hop}
+ const dist=Math.hypot(dx,dz),moving=dist>.035,mine=p.id===myId,w=p.character,left=(a.act.until-performance.now())/1000;
+ a.m+=((moving?1:0)-a.m)*Math.min(1,dt*10);a.side+=((moving?dx/dist:0)-a.side)*Math.min(1,dt*10);if(a.m>.05)a.ph+=dt*11;
+ let art=null,throwK=-1,cheer=false;
+ if(winner){if(winner!==p.id)art='hit';else if(mine)cheer=true;else art='cheer'}
+ else if(p.wallUntil>Date.now()+a.skew)art='hide';
+ else if(left>0){if(a.act.pose==='throw'&&mine)throwK=1-left/a.act.sec;else art=a.act.pose}
+ const view=moving&&Math.abs(dz)>Math.abs(dx)?(dz<0?'back':'front'):mine?'back':'front';
+ const pose=art||view;if(pose!==a.pose){a.pose=pose;a.pop=art?1:0}a.pop=Math.max(0,a.pop-dt*6);
+ const im=TEX[w+pose].image;if(!im)return;const per=(w==='girl'?3.3/320:3.3/350),q=Math.sin(a.pop*Math.PI)*.07,hop=winner===p.id?Math.abs(Math.sin(t*6))*.3:0;
+ let map;if(art){map=TEX[w+art];const k=3.3/200;a.sp.scale.set(im.width*k*(1+q),im.height*k*(1-q),1)}
+ else{drawRig(a.ctx,parts(w+view,im),{t:t+(mine?0:1.7),p:a.ph,m:a.m,side:a.side,throwK,cheer});a.tex.needsUpdate=true;map=a.tex;a.sp.scale.set(a.cv.width/2*per,a.cv.height/2*per,1)}
+ if(a.sp.material.map!==map){a.sp.material.map=map;a.sp.material.needsUpdate=true}a.sp.position.y=hop-(art?0:3*per)}
 function sync(map,items,make){const ids=new Set(items.map(i=>i.id));for(const[id,o]of map)if(!ids.has(id)){scene.remove(o);map.delete(id)}for(const i of items){let o=map.get(i.id);if(!o){o=make();map.set(i.id,o);scene.add(o);o.position.copy(world(i))}o.userData.to=world(i)}}
 const cube=(p,x,y,w=.62,h=.62)=>box(w,h,w,ice,x,y,0,p);
 function apply(s){state=s;const me=s.players.find(p=>p.id===myId),en=s.players.find(p=>p.id!==myId);if(!me)return;showHud();flip=me.slot===0?1:-1;
